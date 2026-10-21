@@ -1,0 +1,138 @@
+@startuml ErasmusBudget
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package erasmusbudget {
+
+  class User {
+    - id : UUID
+    - name : String
+    - email : String
+    - homeCurrency : String
+    - stays : List<ErasmusStay>
+    + User(name : String, email : String, homeCurrency : String)
+    + addStay(stay : ErasmusStay) : void
+    + getId() : UUID
+    + getName() : String
+    + getEmail() : String
+    + getHomeCurrency() : String
+    + getStays() : List<ErasmusStay>
+  }
+
+  class ErasmusStay {
+    - id : UUID
+    - city : String
+    - country : String
+    - university : String
+    - startDate : LocalDate
+    - endDate : LocalDate
+    - localCurrency : String
+    - transactions : List<Transaction>
+    - totalLimit : double
+    - monthlyLimits : Map<Category, Double>
+    + ErasmusStay(city : String, country : String, university : String, startDate : LocalDate, endDate : LocalDate, localCurrency : String)
+    + addTransaction(transaction : Transaction) : void
+    + setBudget(totalLimit : double) : void
+    + setCategoryLimit(category : Category, monthlyLimit : double) : void
+    + getRemaining() : double
+    + getRemaining(category : Category) : double
+    + isOverBudget(category : Category) : boolean
+    + getBalance() : double
+    + getTotalSpent() : double
+    + getSpentIn(category : Category) : double
+    - getSpentThisMonth(category : Category) : double
+    + getDaysLeft() : int
+    + getDailyAllowance() : double
+    + getId() : UUID
+    + getCity() : String
+    + getCountry() : String
+    + getUniversity() : String
+    + getStartDate() : LocalDate
+    + getEndDate() : LocalDate
+    + getLocalCurrency() : String
+    + getTotalLimit() : double
+    + getTransactions() : List<Transaction>
+  }
+
+  abstract class Transaction {
+    - id : UUID
+    - amount : double
+    - date : LocalDate
+    - description : String
+    # Transaction(amount : double, date : LocalDate, description : String)
+    + {abstract} getSignedAmount() : double
+    + getId() : UUID
+    + getAmount() : double
+    + getDate() : LocalDate
+    + getDescription() : String
+    + toString() : String
+  }
+
+  class Expense {
+    - category : Category
+    - paymentMethod : PaymentMethod
+    + Expense(amount : double, date : LocalDate, description : String, category : Category, paymentMethod : PaymentMethod)
+    + getSignedAmount() : double
+    + getCategory() : Category
+    + getPaymentMethod() : PaymentMethod
+  }
+
+  class Income {
+    - source : Source
+    + Income(amount : double, date : LocalDate, description : String, source : Source)
+    + getSignedAmount() : double
+    + getSource() : Source
+  }
+
+  enum "Expense.Category" as Category {
+    HOUSING
+    FOOD
+    TRANSPORT
+    LEISURE
+    TRAVEL
+    UNIVERSITY
+    OTHER
+  }
+
+  enum "Expense.PaymentMethod" as PaymentMethod {
+    CASH
+    CARD
+    BANK_TRANSFER
+    BIZUM
+  }
+
+  enum "Income.Source" as Source {
+    ERASMUS_GRANT
+    NATIONAL_GRANT
+    FAMILY
+    JOB
+    OTHER
+  }
+
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+}
+
+User "1" *-- "0..*" ErasmusStay : stays
+ErasmusStay "1" *-- "0..*" Transaction : transactions
+ErasmusStay ..> Category : monthlyLimits
+
+Transaction <|-- Expense
+Transaction <|-- Income
+
+Expense +-- Category
+Expense +-- PaymentMethod
+Income +-- Source
+
+Expense --> "1" Category
+Expense --> "0..1" PaymentMethod
+Income --> "1" Source
+
+Main ..> User : <<create>>
+Main ..> ErasmusStay : <<create>>
+Main ..> Expense : <<create>>
+Main ..> Income : <<create>>
+
+@enduml
