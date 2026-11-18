@@ -1,9 +1,6 @@
 // Login / register with Supabase Auth (email confirmation required).
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
-import { t, setLang, getLang, getLocale, applyTranslations } from "./i18n.js";
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+import { supabase } from "./supabase.js";
+import { t, setLang, getLang, applyTranslations } from "./i18n.js";
 
 // Where the link in the confirmation email sends the user back
 const REDIRECT_URL = window.location.origin + window.location.pathname;
@@ -15,7 +12,6 @@ const message = $("message");
 const resendBtn = $("resend");
 let pendingEmail = null;   // email waiting for confirmation
 let lastMessage = null;    // { key, values, type } so it can be re-translated
-let currentUser = null;    // { name, email, currency, created }
 
 // ---------- UI helpers ----------
 
@@ -77,49 +73,10 @@ document.querySelectorAll(".lang-switch button").forEach((b) => {
 window.addEventListener("languagechange-app", () => {
   renderLangButtons();
   if (lastMessage) showMessage(lastMessage.key, lastMessage.type, lastMessage.values);
-  renderHome();
 });
 
 applyTranslations();
 renderLangButtons();
-
-// ---------- Views ----------
-
-function renderHome() {
-  if (!currentUser) return;
-  $("welcome").textContent = t("hello", { name: currentUser.name });
-  $("logged-in-as").textContent = t("loggedInAs", { email: currentUser.email });
-  $("user-currency").textContent = currentUser.currency || "—";
-  $("user-created").textContent = currentUser.created
-    ? new Date(currentUser.created).toLocaleDateString(getLocale())
-    : "—";
-}
-
-async function showHome(user) {
-  $("auth-view").hidden = true;
-  $("home-view").hidden = false;
-  currentUser = {
-    name: user.user_metadata?.name || user.email.split("@")[0],
-    email: user.email,
-  };
-  renderHome();
-
-  // Row created by the trigger in public.users
-  const { data: profile } = await supabase
-    .from("users").select("name, home_currency, created_at").eq("id", user.id).maybeSingle();
-  if (profile) {
-    currentUser.name = profile.name;
-    currentUser.currency = profile.home_currency;
-    currentUser.created = profile.created_at;
-    renderHome();
-  }
-}
-
-function showAuth() {
-  currentUser = null;
-  $("home-view").hidden = true;
-  $("auth-view").hidden = false;
-}
 
 // ---------- Events ----------
 
@@ -200,10 +157,6 @@ $("forgot").addEventListener("click", async () => {
   showMessage("resetSent", "ok");
 });
 
-$("logout").addEventListener("click", async () => {
-  await supabase.auth.signOut();
-});
-
 // ---------- Session ----------
 
 // Error coming back from the confirmation link (e.g. expired link)
@@ -213,24 +166,21 @@ if (hashParams.get("error_description")) {
   history.replaceState(null, "", REDIRECT_URL);
 }
 
+// Logged in (after login or after opening the confirmation link) -> go to the app
 supabase.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
-    const pwd = prompt(t("newPasswordPrompt"));
-    if (pwd) {
-      supabase.auth.updateUser({ password: pwd }).then(({ error }) => {
-        const key = error ? (errorKey(error) || "errShortPassword") : "passwordChanged";
-        alert(t(key));
-      });
-    }
+    // setTimeout: avoid calling Supabase inside the callback (can deadlock)
+    setTimeout(async () => {
+      const pwd = prompt(t("newPasswordPrompt"));
+      if (pwd) {
+        const { error } = await supabase.auth.updateUser({ password: pwd });
+        alert(t(error ? (errorKey(error) || "errShortPassword") : "passwordChanged"));
+      }
+      location.replace("app.html");
+    }, 0);
+    return;
   }
-  // setTimeout: avoid calling Supabase inside the callback (can deadlock)
-  setTimeout(() => {
-    if (session?.user) {
-      showHome(session.user);
-      // Clean the tokens from the URL after confirming the email
-      if (window.location.hash.includes("access_token")) history.replaceState(null, "", REDIRECT_URL);
-    } else {
-      showAuth();
-    }
-  }, 0);
+  if (session?.user && !window.location.hash.includes("type=recovery")) {
+    location.replace("app.html");
+  }
 });

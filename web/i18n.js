@@ -1,4 +1,5 @@
 // Translations. English is the default language; Czech and Spanish on demand.
+import { APP_STRINGS } from "./strings-app.js";
 const STORAGE_KEY = "erasmus-budget-lang";
 export const LANGUAGES = ["en", "cs", "es"];
 
@@ -148,7 +149,7 @@ export const getLocale = () => LOCALES[lang];
 
 /** Translate a key, replacing {placeholders} with values. */
 export function t(key, values = {}) {
-  const text = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+  const text = STRINGS[lang][key] ?? APP_STRINGS[lang][key] ?? STRINGS.en[key] ?? APP_STRINGS.en[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
 }
 
