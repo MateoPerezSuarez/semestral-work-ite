@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-/** Maps to "profiles". */
+/** Maps to the "users" table. */
 public class User {
     private final UUID id;
     private final String name;

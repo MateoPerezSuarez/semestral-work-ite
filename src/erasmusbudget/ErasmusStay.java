@@ -14,7 +14,7 @@ import erasmusbudget.Expense.Category;
 
 /**
  * One Erasmus period in a city, with its movements and its budget.
- * Maps to "stays" (+ "budgets" and "category_limits").
+ * Maps to "stays" (+ "category_limits" for monthlyLimits).
  */
 public class ErasmusStay {
     private final UUID id;
