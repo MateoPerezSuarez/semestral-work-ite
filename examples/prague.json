@@ -1,0 +1,16 @@
+{
+  "city": "Prague",
+  "start": "2026-09-15",
+  "end": "2027-01-31",
+  "budget": 85000,
+  "currency": "CZK",
+  "transactions": [
+    {"kind": "income", "amount": 15000, "date": "2026-09-15", "description": "Erasmus grant"},
+    {"kind": "expense", "amount": 9000, "date": "2026-09-15", "category": "HOUSING", "description": "Rent September"},
+    {"kind": "expense", "amount": 650, "date": "2026-09-18", "category": "FOOD", "description": "Groceries"},
+    {"kind": "expense", "amount": 550, "date": "2026-09-20", "category": "TRANSPORT", "description": "Transport pass"},
+    {"kind": "expense", "amount": 9000, "date": "2026-10-01", "category": "HOUSING", "description": "Rent October"},
+    {"kind": "expense", "amount": 1200, "date": "2026-10-10", "category": "TRAVEL", "description": "Weekend in Vienna"},
+    {"kind": "income", "amount": 5000, "date": "2026-10-15", "description": "Help from parents"}
+  ]
+}

@@ -1,84 +1,102 @@
 # Erasmus Budget
 
-Budget app for Erasmus students: stays, expenses, incomes and limits per category.
+Small budget tool for Erasmus students. You create your stay (city, dates, total
+budget), add your expenses and incomes, and it tells you how much you have spent,
+how much budget is left and **how much you can spend per day** until the end of the stay.
+
+There are two ways to use it:
+
+- **Command line program in Python** (`main.py`): the main program, with tests.
+- **Web app** (`web/`): the same idea in the browser, with login and data in Supabase.
 
 ## Structure
 
-| Folder | What it is |
+| Path | What it is |
 |---|---|
-| `src/erasmusbudget/` | Java model (User, ErasmusStay, Transaction, Expense, Income) |
-| `DATABASE/` | Database: `supabase_schema.sql` (current, PostgreSQL on Supabase) and the old SQLite version (`schema.sql`, `sample_data.sql`, `queries.sql`, `erasmus.db`) |
-| `web/` | Login / register page (Supabase Auth) with an animated map of Europe |
+| `main.py` | Runs the program |
+| `src/models.py` | `Transaction`, `Expense`, `Income`, `Stay` and the calculations |
+| `src/storage.py` | Saves / loads a stay as a JSON file |
+| `src/cli.py` | The commands (`new`, `expense`, `income`, `list`, `summary`) |
+| `tests/` + `test_main.py` | Automated tests ([docs/tests.md](docs/tests.md)) |
+| `examples/prague.json` | Example stay |
+| `docs/diagrams.md` | Class diagram, program flow and database diagram |
+| `web/` | Web app (HTML + JavaScript) |
+| `DATABASE/` | Database of the web app and a demo account |
 
-## Database (Supabase)
+## Installation
 
-Project `infor_tech` (`https://fokakdgegusnrgrrbjdx.supabase.co`).
-The schema in `DATABASE/supabase_schema.sql` is already applied. It has:
+You only need **Python 3.9 or newer**. No extra packages are used
+(`requirements.txt` is empty on purpose).
 
-- `users` — one row per account, created automatically by the trigger
-  `on_auth_user_created` when someone registers (takes `name` and `home_currency`
-  from the register form).
-- `stays`, `category_limits`, `transactions` — same model as the Java classes.
-- Row Level Security on every table: each user only sees their own data.
+```bash
+git clone https://github.com/MateoPerezSuarez/semestral-work-ite.git
+cd semestral-work-ite
+```
 
-## Login web
+## Usage (command line)
+
+Every command reads and writes a JSON file (`stay.json` by default, or `--file PATH`).
+Dates are `YYYY-MM-DD`; if `--date` is not given, today is used.
+
+```bash
+python main.py new --city Prague --start 2026-09-15 --end 2027-01-31 --budget 85000 --currency CZK
+python main.py income 15000 --description "Erasmus grant"
+python main.py expense 9000 HOUSING --date 2026-10-01 --description "Rent"
+python main.py list
+python main.py summary
+```
+
+Categories: `HOUSING, FOOD, TRANSPORT, LEISURE, TRAVEL, UNIVERSITY, OTHER`.
+
+Example with the file in `examples/`:
+
+```
+$ python main.py --file examples/prague.json summary --today 2026-11-18
+Stay in Prague (2026-09-15 to 2027-01-31)
+Budget:             85000.00 CZK
+Spent:              20400.00 CZK
+Remaining budget:   64600.00 CZK
+Balance:             -400.00 CZK
+Days left:                75
+Per day:              861.33 CZK
+Spent by category:
+  FOOD           650.00 CZK
+  HOUSING      18000.00 CZK
+  TRANSPORT      550.00 CZK
+  TRAVEL        1200.00 CZK
+```
+
+- **Per day** = remaining budget ÷ days left (0 if the stay is over or the budget is used up).
+- **Balance** = incomes − expenses.
+- Errors (wrong date, amount ≤ 0, missing file...) are printed as `Error: ...` with exit code 1.
+
+## Tests
+
+```bash
+python test_main.py
+```
+
+Approach and the sample inputs/outputs: [docs/tests.md](docs/tests.md).
+
+## Web app
 
 ```bash
 npx --yes http-server@14.1.1 web -p 3000 -c-1
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000, sign up (Supabase sends a confirmation email) and log in.
+The app has one page: your stay, the summary, a form to add expenses/incomes and the list.
+Languages: English (default), Czech and Spanish.
 
-1. **Sign up**: name, email, password and home currency. Supabase sends an
-   email with a confirmation link.
-2. The link brings you back to the page already logged in.
-3. Until the email is confirmed, login says so and lets you resend the email.
+- `web/login.js`: login and sign up. `web/app.js`: the app. `web/i18n.js`: texts.
+- Database: `DATABASE/supabase_schema.sql` (tables `users`, `stays`, `transactions`,
+  with Row Level Security so each user only sees their own data).
+- Demo account: `DATABASE/seed_demo.sql` (email and password at the top of the file).
 
-### The app (`app.html`, after login)
+## Limitations
 
-Side menu (collapsible on desktop, drawer on mobile) with:
-
-| Section | What you can do |
-|---|---|
-| **Dashboard** | Monthly budget, spent, remaining, how much you can spend per day, and a calendar of the month: each day turns redder the more of the *daily* budget (monthly budget ÷ days of the month) you spent. Click a day to see and add its movements. |
-| **My stay** | Create / edit the stay (city, dates, currency), monthly and total budget, monthly limits per category. |
-| **Trips** | Create trips with their own budget, add expenses to them, edit or delete them. |
-| **Expenses** | All incomes and expenses of a month, add or delete them. |
-
-Code: `web/app/main.js` (menu + router), `web/app/views/*.js` (one file per section),
-`web/app/data.js` (Supabase queries), `web/app/forms.js`, `web/app/ui.js`.
-
-**Currencies** (`web/app/currency.js`):
-
-- Every expense can be typed in any currency. It is converted to the stay's local
-  currency with the European Central Bank rate of that day (free API
-  [Frankfurter](https://frankfurter.dev), no key needed) and the original amount,
-  currency and rate are saved too (`original_amount`, `original_currency`, `exchange_rate`).
-- Each trip can have the local currency of its destination; its expenses use it by default.
-- *Main currency* (side menu or *My stay*): changing it converts the whole stay with the
-  database function `change_stay_currency` (all or nothing): each movement with the ECB rate
-  of its own day (one time-series request), budgets and limits with today's rate. What was
-  really paid stays in `original_amount`; if it was paid in the new currency, that exact
-  amount is used, so going back and forth doesn't change the expenses.
-- *Secondary currency* (side menu): every total also shows, in small, its value in
-  that currency at today's rate. It is saved per user (`users.secondary_currency`).
-
-**Demo account:** `DATABASE/seed_demo.sql` creates a test user with a stay in Prague,
-trips and two months of expenses (the email and password are at the top of that file).
-
-### Languages
-
-The app is in **English** by default. The EN / CS / ES buttons on the card
-switch to Czech or Spanish (the choice is remembered in the browser).
-Texts are in `web/i18n.js` (login) and `web/strings-app.js` (app): any new text needs the three languages.
-The Supabase emails (confirmation, password reset) use the templates in
-*Authentication → Emails → Templates*, which are in English.
-
-### Supabase settings (dashboard → Authentication)
-
-- **Sign In / Providers → Email → Confirm email**: must be ON.
-- **URL Configuration → Site URL**: `http://localhost:3000`
-  (and add it to *Redirect URLs*, plus the real URL if you deploy the page).
-- **Emails**: the built-in mail server only sends a few emails per hour and only
-  to members of the Supabase organization. To send to any address, set up a
-  custom SMTP (e.g. Resend, Brevo, Gmail) in *Authentication → Emails → SMTP Settings*.
+- One currency per stay; there is no currency conversion.
+- The command line program keeps one stay per JSON file.
+- Transactions cannot be edited or deleted from the command line (only in the web app).
+- The web app is not covered by automated tests (its calculations repeat the ones in `src/models.py`).
+- The free Supabase email service only sends a few emails per hour.

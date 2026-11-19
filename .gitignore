@@ -1,2 +1,3 @@
-out/
-src/erasmusbudget/Main.java
+__pycache__/
+*.pyc
+stay.json
