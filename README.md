@@ -100,3 +100,7 @@ Languages: English (default), Czech and Spanish.
 - Transactions cannot be edited or deleted from the command line (only in the web app).
 - The web app is not covered by automated tests (its calculations repeat the ones in `src/models.py`).
 - The free Supabase email service only sends a few emails per hour.
+
+## License
+
+[MIT](LICENSE)
