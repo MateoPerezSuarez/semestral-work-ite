@@ -9,6 +9,7 @@ do $$
 declare
   uid uuid := gen_random_uuid();
   sid uuid;
+  tid uuid;
 begin
   delete from auth.users where email = 'demo@erasmus-budget.test';
 
@@ -39,4 +40,14 @@ begin
     (sid, 'EXPENSE',  9000, '2026-10-01', 'Rent October',      'HOUSING'),
     (sid, 'EXPENSE',  1200, '2026-10-10', 'Weekend in Vienna', 'TRAVEL'),
     (sid, 'INCOME',   5000, '2026-10-15', 'Help from parents', null);
+
+  -- A trip in another currency: its expenses are in EUR and the app converts them to CZK
+  insert into public.trips (stay_id, destination, start_date, end_date, currency)
+  values (sid, 'Vienna', '2026-11-06', '2026-11-08', 'EUR')
+  returning id into tid;
+
+  insert into public.transactions (stay_id, trip_id, kind, amount, date, description, category) values
+    (sid, tid, 'EXPENSE', 35, '2026-11-06', 'Train Prague-Vienna', 'TRANSPORT'),
+    (sid, tid, 'EXPENSE', 60, '2026-11-06', 'Hostel (2 nights)',   'HOUSING'),
+    (sid, tid, 'EXPENSE', 28, '2026-11-07', 'Schnitzel and coffee', 'FOOD');
 end $$;

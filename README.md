@@ -85,17 +85,26 @@ npx --yes http-server@14.1.1 web -p 3000 -c-1
 ```
 
 Open http://localhost:3000, sign up (Supabase sends a confirmation email) and log in.
-The app has one page: your stay, the summary, a form to add expenses/incomes and the list.
+The navigation bar has three pages:
+
+- **Home**: your stay (with its main currency), the summary, a form to add expenses/incomes and the list.
+- **Trips**: trips during the stay (e.g. a weekend in Vienna) with their own currency. Trip expenses
+  are saved in the trip currency and converted to the main currency with today's rates from
+  [Frankfurter](https://frankfurter.dev) (free, no key). They count in the summary of Home.
+- **Statistics**: spent by category and by trip.
+
 Languages: English (default), Czech and Spanish.
 
 - `web/login.js`: login and sign up. `web/app.js`: the app. `web/i18n.js`: texts.
-- Database: `DATABASE/supabase_schema.sql` (tables `users`, `stays`, `transactions`,
+- Database: `DATABASE/supabase_schema.sql` (tables `users`, `stays`, `trips`, `transactions`,
   with Row Level Security so each user only sees their own data).
 - Demo account: `DATABASE/seed_demo.sql` (email and password at the top of the file).
 
 ## Limitations
 
-- One currency per stay; there is no currency conversion.
+- The command line program uses one currency per stay (no trips, no conversion).
+- The web app converts trips with **today's** rate, not the rate of the day of the expense,
+  and it needs internet for that (without it the converted amounts show `?`).
 - The command line program keeps one stay per JSON file.
 - Transactions cannot be edited or deleted from the command line (only in the web app).
 - The web app is not covered by automated tests (its calculations repeat the ones in `src/models.py`).

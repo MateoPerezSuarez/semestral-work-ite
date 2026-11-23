@@ -8,8 +8,14 @@
 </head>
 <body>
   <header class="topbar">
-    <strong>✈ Erasmus Budget</strong>
-    <span id="user-name" class="muted"></span>
+    <strong class="logo">✈ Erasmus Budget</strong>
+    <!-- Navigation: each link shows one <section data-page="..."> (see showPage in app.js) -->
+    <nav class="nav">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#trips" data-i18n="navTrips">Trips</a>
+      <a href="#stats" data-i18n="navStats">Statistics</a>
+    </nav>
+    <span id="user-name" class="user"></span>
     <div class="lang-switch">
       <button type="button" data-lang="en">EN</button>
       <button type="button" data-lang="cs">CS</button>
@@ -19,48 +25,90 @@
   </header>
 
   <main class="page">
-    <!-- 1. The stay -->
-    <section class="card">
-      <h2 data-i18n="myStay">My stay</h2>
-      <form id="stay-form" class="form grid">
-        <label><span data-i18n="city">City</span><input name="city" required></label>
-        <label><span data-i18n="start">Start</span><input name="start_date" type="date" required></label>
-        <label><span data-i18n="end">End</span><input name="end_date" type="date" required></label>
-        <label><span data-i18n="budget">Total budget</span><input name="budget" type="number" min="1" step="0.01" required></label>
-        <label><span data-i18n="currency">Currency</span><input name="currency" maxlength="3" value="EUR" required></label>
-        <button type="submit" class="primary" data-i18n="save">Save</button>
-      </form>
-    </section>
-
-    <!-- 2. Summary (calculated in app.js, same rules as src/models.py) -->
-    <section class="card">
-      <h2 data-i18n="summary">Summary</h2>
-      <div id="summary"></div>
-    </section>
-
-    <!-- 3. Add an expense or an income -->
-    <section class="card">
-      <h2 data-i18n="addMovement">Add a movement</h2>
-      <form id="tx-form" class="form grid">
-        <label><span data-i18n="amount">Amount</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
-        <label><span data-i18n="date">Date</span><input name="date" type="date" required></label>
-        <label>
-          <span data-i18n="category">Category</span>
-          <select name="category" id="category"></select>
-        </label>
-        <label><span data-i18n="description">Description</span><input name="description"></label>
-        <button type="submit" class="primary" name="kind" value="EXPENSE" data-i18n="expense">Expense</button>
-        <button type="submit" name="kind" value="INCOME" data-i18n="income">Income</button>
-      </form>
-    </section>
-
-    <!-- 4. List of movements -->
-    <section class="card">
-      <h2 data-i18n="movements">Movements</h2>
-      <table id="tx-table"></table>
-    </section>
-
     <p id="message" class="message" role="status"></p>
+
+    <!-- ===================== HOME ===================== -->
+    <section data-page="home" class="stack">
+      <!-- Summary (calculated in app.js, same rules as src/models.py) -->
+      <div class="card">
+        <h2 data-i18n="summary">Summary</h2>
+        <div id="summary"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="myStay">My stay</h2>
+        <form id="stay-form" class="form grid">
+          <label><span data-i18n="city">City</span><input name="city" required></label>
+          <label><span data-i18n="start">Start</span><input name="start_date" type="date" required></label>
+          <label><span data-i18n="end">End</span><input name="end_date" type="date" required></label>
+          <label><span data-i18n="budget">Total budget</span><input name="budget" type="number" min="1" step="0.01" required></label>
+          <label><span data-i18n="mainCurrency">Main currency</span><select name="currency" class="currency-select"></select></label>
+          <button type="submit" class="primary" data-i18n="save">Save</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="addMovement">Add a movement</h2>
+        <form id="tx-form" class="form grid">
+          <label><span data-i18n="amount">Amount</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <label><span data-i18n="date">Date</span><input name="date" type="date" required></label>
+          <label><span data-i18n="category">Category</span><select name="category" class="category-select"></select></label>
+          <label><span data-i18n="description">Description</span><input name="description"></label>
+          <button type="submit" class="primary" name="kind" value="EXPENSE" data-i18n="expense">Expense</button>
+          <button type="submit" name="kind" value="INCOME" data-i18n="income">Income</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="movements">Movements</h2>
+        <table id="tx-table"></table>
+      </div>
+    </section>
+
+    <!-- ===================== TRIPS ===================== -->
+    <section data-page="trips" class="stack" hidden>
+      <div class="card">
+        <h2 data-i18n="newTrip">New trip</h2>
+        <form id="trip-form" class="form grid">
+          <label><span data-i18n="destination">Destination</span><input name="destination" required></label>
+          <label><span data-i18n="start">Start</span><input name="start_date" type="date" required></label>
+          <label><span data-i18n="end">End</span><input name="end_date" type="date" required></label>
+          <label><span data-i18n="tripCurrency">Trip currency</span><select name="currency" class="currency-select"></select></label>
+          <button type="submit" class="primary" data-i18n="createTrip">Create trip</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="myTrips">My trips</h2>
+        <div id="trip-list" class="trip-list"></div>
+      </div>
+
+      <!-- Detail of the selected trip -->
+      <div class="card" id="trip-detail" hidden>
+        <h2 id="trip-title"></h2>
+        <p id="trip-rate" class="muted"></p>
+        <form id="trip-tx-form" class="form grid">
+          <label><span id="trip-amount-label"></span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <label><span data-i18n="date">Date</span><input name="date" type="date" required></label>
+          <label><span data-i18n="category">Category</span><select name="category" class="category-select"></select></label>
+          <label><span data-i18n="description">Description</span><input name="description"></label>
+          <button type="submit" class="primary" data-i18n="addExpense">Add expense</button>
+        </form>
+        <table id="trip-tx-table"></table>
+      </div>
+    </section>
+
+    <!-- ===================== STATISTICS ===================== -->
+    <section data-page="stats" class="stack" hidden>
+      <div class="card">
+        <h2 data-i18n="byCategory">Spent by category</h2>
+        <div id="category-bars"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="byTrip">Spent by trip</h2>
+        <div id="trip-bars"></div>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="app.js"></script>

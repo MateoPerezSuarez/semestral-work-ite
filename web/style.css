@@ -64,15 +64,54 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 /* ---------- App page ---------- */
 .topbar {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 10px 16px; background: #0d2647; color: #fff;
+  position: sticky; top: 0; z-index: 1;
 }
-.topbar .lang-switch { margin-left: auto; }
-.page { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.topbar .user { margin-left: auto; opacity: 0.8; }
+.topbar button { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.3); }
 
-.row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+/* Navigation: the link of the current page is highlighted */
+.nav { display: flex; gap: 4px; }
+.nav a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; opacity: 0.75; }
+.nav a:hover { opacity: 1; }
+.nav a.active { background: var(--accent); opacity: 1; font-weight: 600; }
+
+.page { max-width: 900px; margin: 0 auto; padding: 16px; }
+.stack { display: grid; gap: 16px; }
+.page > .message { margin: 0 0 12px; }
+
+/* Summary tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.tile { background: var(--bg); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.tile span { font-size: 0.8rem; color: var(--muted); }
+.tile strong { font-size: 1.15rem; }
+.tile.highlight { background: var(--accent); color: #fff; }
+.tile.highlight span { color: rgba(255, 255, 255, 0.85); }
+.tile.bad strong { color: var(--error); }
+
+/* Bars (budget used and statistics) */
+.bar { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; margin-top: 14px; }
+.fill { height: 100%; background: var(--accent); }
+.fill.bad { background: var(--error); }
+.bar-row { display: grid; grid-template-columns: 130px 1fr 120px; align-items: center; gap: 10px; padding: 4px 0; }
+.bar-row .bar { margin: 0; }
+.bar-row strong { text-align: right; }
+
+/* Trips */
+.trip-list { display: grid; gap: 8px; }
+.trip-item { display: flex; gap: 8px; align-items: stretch; }
+.trip-open { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; text-align: left; }
+.trip-item.selected .trip-open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#trip-tx-form { margin-bottom: 12px; }
 
 table { width: 100%; border-collapse: collapse; }
 td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
 td button { padding: 2px 8px; font-size: 0.8rem; }
+td small { display: block; font-size: 0.75rem; }
+.tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 0.75rem; background: var(--bg); color: var(--muted); }
 .negative { color: var(--error); text-align: right; }
 .positive { color: var(--ok); text-align: right; }
+
+@media (max-width: 600px) {
+  .bar-row { grid-template-columns: 90px 1fr 90px; font-size: 0.85rem; }
+}

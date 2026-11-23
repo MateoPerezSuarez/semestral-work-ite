@@ -24,9 +24,22 @@ create table public.stays (
     check (end_date >= start_date)
 );
 
+-- A trip during the stay (e.g. a weekend in Vienna) with its own currency
+create table public.trips (
+    id           uuid primary key default gen_random_uuid(),
+    stay_id      uuid not null references public.stays(id) on delete cascade,
+    destination  text not null,
+    start_date   date not null,
+    end_date     date not null,
+    currency     char(3) not null,
+    check (end_date >= start_date)
+);
+
 create table public.transactions (
     id           uuid primary key default gen_random_uuid(),
     stay_id      uuid not null references public.stays(id) on delete cascade,
+    -- expense of a trip: "amount" is in the currency of the trip
+    trip_id      uuid references public.trips(id) on delete cascade,
     kind         text not null check (kind in ('EXPENSE', 'INCOME')),
     amount       numeric(12,2) not null check (amount > 0),
     date         date not null,
@@ -34,7 +47,9 @@ create table public.transactions (
     category     text check (category in
                      ('HOUSING','FOOD','TRANSPORT','LEISURE','TRAVEL','UNIVERSITY','OTHER')),
     -- an expense needs a category, an income has none
-    check ((kind = 'EXPENSE') = (category is not null))
+    check ((kind = 'EXPENSE') = (category is not null)),
+    -- a trip only has expenses
+    check (trip_id is null or kind = 'EXPENSE')
 );
 
 -- ---------------------------------------------------------------------
@@ -67,6 +82,7 @@ revoke execute on function public.handle_new_user() from public, anon, authentic
 -- ---------------------------------------------------------------------
 alter table public.users        enable row level security;
 alter table public.stays        enable row level security;
+alter table public.trips        enable row level security;
 alter table public.transactions enable row level security;
 
 create policy "users: own" on public.users for select to authenticated
@@ -75,6 +91,12 @@ create policy "users: own" on public.users for select to authenticated
 create policy "stays: own" on public.stays for all to authenticated
     using ((select auth.uid()) = user_id)
     with check ((select auth.uid()) = user_id);
+
+create policy "trips: own stays" on public.trips for all to authenticated
+    using (exists (select 1 from public.stays s
+                   where s.id = stay_id and s.user_id = (select auth.uid())))
+    with check (exists (select 1 from public.stays s
+                        where s.id = stay_id and s.user_id = (select auth.uid())));
 
 create policy "transactions: own stays" on public.transactions for all to authenticated
     using (exists (select 1 from public.stays s
