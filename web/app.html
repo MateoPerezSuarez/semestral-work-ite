@@ -74,28 +74,38 @@
           <label><span data-i18n="start">Start</span><input name="start_date" type="date" required></label>
           <label><span data-i18n="end">End</span><input name="end_date" type="date" required></label>
           <label><span data-i18n="tripCurrency">Trip currency</span><select name="currency" class="currency-select"></select></label>
+          <label><span data-i18n="tripBudget">Budget (trip currency)</span><input name="budget" type="number" min="1" step="0.01" required></label>
           <button type="submit" class="primary" data-i18n="createTrip">Create trip</button>
         </form>
       </div>
 
       <div class="card">
         <h2 data-i18n="myTrips">My trips</h2>
-        <div id="trip-list" class="trip-list"></div>
+        <div id="trip-list" class="stack"></div>
       </div>
 
-      <!-- Detail of the selected trip -->
-      <div class="card" id="trip-detail" hidden>
-        <h2 id="trip-title"></h2>
-        <p id="trip-rate" class="muted"></p>
-        <form id="trip-tx-form" class="form grid">
-          <label><span id="trip-amount-label"></span><input name="amount" type="number" min="0.01" step="0.01" required></label>
-          <label><span data-i18n="date">Date</span><input name="date" type="date" required></label>
-          <label><span data-i18n="category">Category</span><select name="category" class="category-select"></select></label>
-          <label><span data-i18n="description">Description</span><input name="description"></label>
-          <button type="submit" class="primary" data-i18n="addExpense">Add expense</button>
-        </form>
-        <table id="trip-tx-table"></table>
-      </div>
+      <!-- One copy of this template per trip (see renderTrips in app.js).
+           <details> is the drop-down: click the summary to open or close it. -->
+      <template id="trip-template">
+        <details class="trip">
+          <summary>
+            <strong class="trip-name"></strong>
+            <span class="trip-dates muted"></span>
+            <span class="trip-total"></span>
+          </summary>
+          <div class="bar"><div class="fill"></div></div>
+          <p class="trip-info muted"></p>
+          <form class="form grid">
+            <label><span class="trip-amount-label"></span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+            <label><span data-i18n="date">Date</span><input name="date" type="date" required></label>
+            <label><span data-i18n="category">Category</span><select name="category" class="category-select"></select></label>
+            <label><span data-i18n="description">Description</span><input name="description"></label>
+            <button type="submit" class="primary" data-i18n="addExpense">Add expense</button>
+          </form>
+          <table></table>
+          <button type="button" class="delete-trip" data-i18n="deleteTrip">Delete trip</button>
+        </details>
+      </template>
     </section>
 
     <!-- ===================== STATISTICS ===================== -->

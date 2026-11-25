@@ -32,6 +32,7 @@ create table public.trips (
     start_date   date not null,
     end_date     date not null,
     currency     char(3) not null,
+    budget       numeric(12,2) not null check (budget > 0),   -- limit, in the currency of the trip
     check (end_date >= start_date)
 );
 

@@ -45,6 +45,10 @@ const STRINGS = {
     noMovements: "No movements yet.",
     delete: "Delete",
     createStayFirst: "Save your stay first.",
+    tripBudget: "Budget (trip currency)",
+    tripLeft: "Left: {amount}",
+    tripOver: "Over the trip budget!",
+    deleteTrip: "Delete trip",
 
     navHome: "Home",
     navTrips: "Trips",
@@ -109,6 +113,10 @@ const STRINGS = {
     noMovements: "Zatím žádné pohyby.",
     delete: "Smazat",
     createStayFirst: "Nejdřív ulož svůj pobyt.",
+    tripBudget: "Rozpočet (měna výletu)",
+    tripLeft: "Zbývá: {amount}",
+    tripOver: "Rozpočet výletu překročen!",
+    deleteTrip: "Smazat výlet",
 
     navHome: "Domů",
     navTrips: "Výlety",
@@ -173,6 +181,10 @@ const STRINGS = {
     noMovements: "Todavía no hay movimientos.",
     delete: "Borrar",
     createStayFirst: "Guarda primero tu estancia.",
+    tripBudget: "Presupuesto (moneda del viaje)",
+    tripLeft: "Queda: {amount}",
+    tripOver: "¡Te has pasado del presupuesto del viaje!",
+    deleteTrip: "Borrar viaje",
 
     navHome: "Principal",
     navTrips: "Viajes",
@@ -211,10 +223,10 @@ export function t(key, values = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
 }
 
-/** Put the translated text in every element with data-i18n="key". */
-export function applyTranslations() {
+/** Put the translated text in every element with data-i18n="key" (inside root). */
+export function applyTranslations(root = document) {
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
+  root.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
   document.querySelectorAll(".lang-switch button").forEach((b) => {

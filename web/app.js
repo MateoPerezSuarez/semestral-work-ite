@@ -3,7 +3,7 @@
 // Trip expenses are saved in the currency of the trip and converted to the
 // main currency (the currency of the stay) with today's exchange rates.
 import { supabase } from "./supabase.js";
-import { t, setupLanguageButtons } from "./i18n.js";
+import { t, applyTranslations, setupLanguageButtons } from "./i18n.js";
 
 const CATEGORIES = ["HOUSING", "FOOD", "TRANSPORT", "LEISURE", "TRAVEL", "UNIVERSITY", "OTHER"];
 const CURRENCIES = ["EUR", "CZK", "USD", "GBP", "PLN", "HUF", "CHF", "SEK", "DKK", "NOK", "RON", "TRY"];
@@ -14,13 +14,14 @@ let stay = null;            // row of the "stays" table (null = not created yet)
 let trips = [];             // rows of the "trips" table
 let transactions = [];      // rows of the "transactions" table (+ "main": amount in the main currency)
 let rates = {};             // 1 main currency = rates[X] units of currency X
-let selectedTripId = null;  // trip shown in the detail card
+const openTrips = new Set(); // ids of the trips whose drop-down is open
 
 // ---------- Calculations ----------
 
 const today = () => new Date().toISOString().slice(0, 10);
 const dayNumber = (iso) => Date.parse(iso) / 86400000;   // days since 1970
 const tripOf = (tx) => trips.find((trip) => trip.id === tx.trip_id);
+const options = (values) => values.map((v) => `<option>${v}</option>`).join("");
 
 /** Convert an amount to the main currency. Returns null if the rate is unknown. */
 function toMain(amount, currency) {
@@ -158,35 +159,39 @@ function renderTrips() {
   const list = $("trip-list");
   list.replaceChildren();
   if (!trips.length) list.textContent = t("noTrips");
-  for (const trip of trips) {
-    const expenses = transactions.filter((tx) => tx.trip_id === trip.id);
-    const total = expenses.reduce((sum, tx) => sum + Number(tx.amount), 0);
-    const totalMain = expenses.reduce((sum, tx) => sum + (tx.main ?? 0), 0);
+  for (const trip of trips) list.append(tripCard(trip));
+}
 
-    const item = el("div", trip.id === selectedTripId ? "trip-item selected" : "trip-item");
-    const info = el("button", "trip-open");
-    info.append(el("strong", "", "✈ " + trip.destination),
-                el("span", "muted", `${trip.start_date} → ${trip.end_date}`),
-                el("span", "", trip.currency === stay.currency
-                  ? money(total, trip.currency)
-                  : `${money(total, trip.currency)} ≈ ${money(totalMain)}`));
-    info.onclick = () => selectTrip(trip.id);
-    const remove = el("button", "", t("delete"));
-    remove.onclick = () => deleteTrip(trip.id);
-    item.append(info, remove);
-    list.append(item);
-  }
+/** The drop-down of one trip: budget, exchange rate, form to add an expense and its expenses. */
+function tripCard(trip) {
+  const card = $("trip-template").content.firstElementChild.cloneNode(true);
+  const q = (selector) => card.querySelector(selector);
+  const expenses = transactions.filter((tx) => tx.trip_id === trip.id);
+  const spent = expenses.reduce((sum, tx) => sum + Number(tx.amount), 0);   // in the trip currency
+  const over = spent > trip.budget;
 
-  // Detail of the selected trip
-  const trip = trips.find((x) => x.id === selectedTripId);
-  $("trip-detail").hidden = !trip;
-  if (!trip) return;
-  $("trip-title").textContent = `✈ ${trip.destination} (${trip.currency})`;
-  $("trip-rate").textContent = trip.currency === stay.currency
-    ? t("sameCurrency")
-    : `1 ${trip.currency} = ${money(toMain(1, trip.currency), stay.currency)}`;
-  $("trip-amount-label").textContent = `${t("amount")} (${trip.currency})`;
-  fillTable($("trip-tx-table"), transactions.filter((tx) => tx.trip_id === trip.id));
+  card.open = openTrips.has(trip.id);
+  card.ontoggle = () => (card.open ? openTrips.add(trip.id) : openTrips.delete(trip.id));
+  q(".trip-name").textContent = "✈ " + trip.destination;
+  q(".trip-dates").textContent = `${trip.start_date} → ${trip.end_date}`;
+  q(".trip-total").textContent = `${money(spent, trip.currency)} / ${money(trip.budget, trip.currency)}`;
+  q(".trip-total").classList.toggle("over", over);
+  q(".fill").style.width = Math.min(100, (spent / trip.budget) * 100) + "%";
+  q(".fill").classList.toggle("bad", over);
+  q(".trip-info").textContent = [
+    over ? t("tripOver") : t("tripLeft", { amount: money(trip.budget - spent, trip.currency) }),
+    trip.currency === stay.currency ? t("sameCurrency") : `1 ${trip.currency} = ${money(toMain(1, trip.currency))}`,
+  ].join(" · ");
+
+  const form = q("form");
+  q(".trip-amount-label").textContent = `${t("amount")} (${trip.currency})`;
+  form.elements.category.innerHTML = options(CATEGORIES);
+  form.elements.date.value = trip.start_date;
+  form.onsubmit = (event) => addTripExpense(event, trip);
+  fillTable(q("table"), expenses);
+  q(".delete-trip").onclick = () => deleteTrip(trip.id);
+  applyTranslations(card);
+  return card;
 }
 
 function renderStats() {
@@ -281,18 +286,18 @@ function addTransaction(event) {
   }, $("tx-form"));
 }
 
-function addTripExpense(event) {
+function addTripExpense(event, trip) {
   event.preventDefault();
-  const fields = Object.fromEntries(new FormData($("trip-tx-form")));
+  const fields = Object.fromEntries(new FormData(event.target));
   insertTransaction({
     stay_id: stay.id,
-    trip_id: selectedTripId,
+    trip_id: trip.id,
     kind: "EXPENSE",
     amount: fields.amount,          // in the currency of the trip
     date: fields.date,
     description: fields.description,
     category: fields.category,
-  }, $("trip-tx-form"));
+  }, event.target);
 }
 
 async function deleteTransaction(id) {
@@ -309,21 +314,15 @@ async function addTrip(event) {
   if (error) return showMessage(error.message, "error");
   $("trip-form").reset();
   showMessage(t("saved"));
-  await loadData();
-  selectTrip(data.id);
-}
-
-function selectTrip(id) {
-  selectedTripId = id;
-  $("trip-tx-form").elements.date.value = trips.find((trip) => trip.id === id).start_date;
-  renderTrips();
+  openTrips.add(data.id);   // show the new trip open
+  loadData();
 }
 
 async function deleteTrip(id) {
   if (!confirm(t("confirmDeleteTrip"))) return;
   const { error } = await supabase.from("trips").delete().eq("id", id);   // its expenses are deleted too
   if (error) return showMessage(error.message, "error");
-  if (selectedTripId === id) selectedTripId = null;
+  openTrips.delete(id);
   loadData();
 }
 
@@ -336,7 +335,6 @@ async function start() {
   const profile = await supabase.from("users").select("name").eq("id", session.user.id).maybeSingle();
   $("user-name").textContent = profile.data?.name || session.user.email;
 
-  const options = (values) => values.map((v) => `<option>${v}</option>`).join("");
   document.querySelectorAll(".category-select").forEach((s) => { s.innerHTML = options(CATEGORIES); });
   document.querySelectorAll(".currency-select").forEach((s) => { s.innerHTML = options(CURRENCIES); });
   $("tx-form").elements.date.value = today();
@@ -344,7 +342,6 @@ async function start() {
   $("stay-form").addEventListener("submit", saveStay);
   $("tx-form").addEventListener("submit", addTransaction);
   $("trip-form").addEventListener("submit", addTrip);
-  $("trip-tx-form").addEventListener("submit", addTripExpense);
   $("logout").addEventListener("click", async () => {
     await supabase.auth.signOut();
     location.replace("index.html");

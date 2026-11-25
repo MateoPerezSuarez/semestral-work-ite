@@ -88,7 +88,8 @@ Open http://localhost:3000, sign up (Supabase sends a confirmation email) and lo
 The navigation bar has three pages:
 
 - **Home**: your stay (with its main currency), the summary, a form to add expenses/incomes and the list.
-- **Trips**: trips during the stay (e.g. a weekend in Vienna) with their own currency. Trip expenses
+- **Trips**: trips during the stay (e.g. a weekend in Vienna) with their own currency and budget limit.
+  Each trip is a drop-down with its expenses and how much of its budget is left. Trip expenses
   are saved in the trip currency and converted to the main currency with today's rates from
   [Frankfurter](https://frankfurter.dev) (free, no key). They count in the summary of Home.
 - **Statistics**: spent by category and by trip.

@@ -97,12 +97,14 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .bar-row .bar { margin: 0; }
 .bar-row strong { text-align: right; }
 
-/* Trips */
-.trip-list { display: grid; gap: 8px; }
-.trip-item { display: flex; gap: 8px; align-items: stretch; }
-.trip-open { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; text-align: left; }
-.trip-item.selected .trip-open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-#trip-tx-form { margin-bottom: 12px; }
+/* Trips: each one is a <details> drop-down */
+.trip { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.trip[open] { border-color: var(--accent); }
+.trip summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.trip summary .trip-total { margin-left: auto; font-weight: 600; }
+.trip-total.over { color: var(--error); }
+.trip form { margin: 12px 0; }
+.delete-trip { margin-top: 12px; color: var(--error); }
 
 table { width: 100%; border-collapse: collapse; }
 td { padding: 6px 4px; border-bottom: 1px solid var(--border); }

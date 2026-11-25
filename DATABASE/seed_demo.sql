@@ -42,8 +42,8 @@ begin
     (sid, 'INCOME',   5000, '2026-10-15', 'Help from parents', null);
 
   -- A trip in another currency: its expenses are in EUR and the app converts them to CZK
-  insert into public.trips (stay_id, destination, start_date, end_date, currency)
-  values (sid, 'Vienna', '2026-11-06', '2026-11-08', 'EUR')
+  insert into public.trips (stay_id, destination, start_date, end_date, currency, budget)
+  values (sid, 'Vienna', '2026-11-06', '2026-11-08', 'EUR', 200)
   returning id into tid;
 
   insert into public.transactions (stay_id, trip_id, kind, amount, date, description, category) values
