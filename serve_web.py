@@ -1,8 +1,4 @@
-"""Serve the web app (the ``web/`` folder) on http://localhost:3000.
-
-Uses only the Python standard library, so no Node.js or npx is needed.
-Run ``python serve_web.py`` from the project folder and stop it with Ctrl+C.
-"""
+"""Serve the web app (``web/``) on http://localhost:3000."""
 
 import functools
 import http.server
@@ -14,10 +10,9 @@ WEB_DIR = Path(__file__).resolve().parent / "web"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """Static file handler that always serves .js as JavaScript and never caches."""
+    """Static file handler with fixed MIME types and no caching."""
 
-    # Some Windows computers register .js as text/plain, which breaks
-    # <script type="module">, so the type is set here explicitly.
+    # Windows may map .js to text/plain, which breaks ES modules.
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".js": "text/javascript",
@@ -26,7 +21,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     }
 
     def end_headers(self):
-        """Add a no-cache header, like ``http-server -c-1``."""
+        """Add a no-cache header."""
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 

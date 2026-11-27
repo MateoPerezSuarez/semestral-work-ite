@@ -1,13 +1,4 @@
-"""Command line interface of Erasmus Budget.
-
-Commands (all of them read and write the JSON file given with ``--file``)::
-
-    new      --city C --start YYYY-MM-DD --end YYYY-MM-DD --budget N [--currency X]
-    expense  AMOUNT CATEGORY [--date D] [--description T]
-    income   AMOUNT [--date D] [--description T]
-    list
-    summary  [--today D]
-"""
+"""Command line interface: new, expense, income, list, summary."""
 
 import argparse
 from datetime import date

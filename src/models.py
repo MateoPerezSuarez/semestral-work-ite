@@ -1,9 +1,4 @@
-"""Data model of Erasmus Budget: money movements and the Erasmus stay.
-
-An ``Expense`` or an ``Income`` is a ``Transaction``. A ``Stay`` keeps a list
-of transactions and calculates the balance, the spending and how much money
-the student can still spend per day.
-"""
+"""Data model: transactions (Expense, Income) and the Stay with its calculations."""
 
 from datetime import date
 
@@ -14,12 +9,7 @@ class Transaction:
     """A money movement (base class of Expense and Income)."""
 
     def __init__(self, amount, day, description=""):
-        """Create a movement. The amount must be positive.
-
-        :param amount: money of the movement, always > 0
-        :param day: ``datetime.date`` of the movement
-        :param description: free text, e.g. "Rent"
-        """
+        """Create a movement; ``amount`` must be > 0."""
         if amount <= 0:
             raise ValueError("Amount must be greater than 0")
         self.amount = float(amount)
@@ -58,14 +48,7 @@ class Stay:
     """An Erasmus stay in one city, with a total budget and its movements."""
 
     def __init__(self, city, start, end, budget, currency="EUR"):
-        """Create a stay.
-
-        :param city: city of the stay
-        :param start: first day (``datetime.date``)
-        :param end: last day (``datetime.date``), not before ``start``
-        :param budget: money the student plans to spend in the whole stay, > 0
-        :param currency: currency code of all the amounts, e.g. "CZK"
-        """
+        """Create a stay; ``end`` must not be before ``start`` and ``budget`` must be > 0."""
         if end < start:
             raise ValueError("End date cannot be before start date")
         if budget <= 0:

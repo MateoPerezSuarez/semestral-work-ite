@@ -1,18 +1,4 @@
-"""Save and load a Stay as a JSON file.
-
-File format (dates are 'YYYY-MM-DD')::
-
-    {
-      "city": "Prague", "start": "2026-09-15", "end": "2027-01-31",
-      "budget": 85000, "currency": "CZK",
-      "transactions": [
-        {"kind": "expense", "amount": 9000, "date": "2026-09-15",
-         "category": "HOUSING", "description": "Rent"},
-        {"kind": "income", "amount": 15000, "date": "2026-09-15",
-         "description": "Erasmus grant"}
-      ]
-    }
-"""
+"""Save and load a Stay as a JSON file (see examples/prague.json)."""
 
 import json
 
