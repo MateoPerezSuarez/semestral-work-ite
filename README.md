@@ -10,12 +10,17 @@ Diagrams: [docs/diagrams.md](docs/diagrams.md) · Tests: [docs/tests.md](docs/te
 
 ## Installation
 
-Python 3.9+. No extra packages.
+Python 3.9+. No extra packages. On Windows, if `python` is not found, use `py`.
+
+Clone the repository:
 
 ```bash
-git clone https://github.com/MateoPerezSuarez/semestral-work-ite.git
-cd semestral-work-ite
+git clone https://github.com/MateoPerezSuarez/informationTech_project.git
+cd informationTech_project
 ```
+
+Or download the zip (from the latest release or **Code → Download ZIP**), unzip it and
+open a terminal in the folder that contains `main.py`.
 
 ## Usage
 
@@ -64,10 +69,14 @@ Opens http://localhost:3000. Pages: Home (stay and transactions), Trips (with th
 currency, converted via [Frankfurter](https://frankfurter.dev)) and Statistics.
 Languages: EN, CS, ES. Database schema and demo account are in `DATABASE/`.
 
+- Needs internet: login and data are in Supabase (already set up, nothing to install).
+- Do not open `web/index.html` directly from the file system; always use `serve_web.py`.
+- Port 3000 must be free.
+
 ## Limitations
 
 - CLI: one stay per file, one currency, no editing or deleting transactions.
-- Web: trips are converted with today's rate and need internet.
+- Web: needs internet; trips are converted with today's rate.
 - Web app has no automated tests.
 
 ## License
