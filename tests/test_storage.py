@@ -21,6 +21,7 @@ class TestStorage(unittest.TestCase):
     """Conversion to dict and to a file."""
 
     def test_to_dict(self):
+        """A stay is converted to a dict with dates as text."""
         data = stay_to_dict(make_stay())
         self.assertEqual(data["city"], "Prague")
         self.assertEqual(data["start"], "2026-10-01")
@@ -29,16 +30,19 @@ class TestStorage(unittest.TestCase):
                           "description": "Groceries", "category": "FOOD"})
 
     def test_dict_round_trip(self):
+        """Converting to a dict and back gives the same data."""
         data = stay_to_dict(make_stay())
         self.assertEqual(stay_to_dict(stay_from_dict(data)), data)
 
     def test_unknown_kind(self):
+        """An unknown transaction kind is rejected."""
         data = stay_to_dict(make_stay())
         data["transactions"][0]["kind"] = "gift"
         with self.assertRaises(ValueError):
             stay_from_dict(data)
 
     def test_file_round_trip(self):
+        """A stay saved to a file is loaded back the same."""
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "stay.json")
             save_stay(make_stay(), path)

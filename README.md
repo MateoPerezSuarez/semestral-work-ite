@@ -15,8 +15,8 @@ Python 3.9+. No extra packages. On Windows, if `python` is not found, use `py`.
 Clone the repository:
 
 ```bash
-git clone https://github.com/MateoPerezSuarez/informationTech_project.git
-cd informationTech_project
+git clone https://github.com/MateoPerezSuarez/semestral-work-ite.git
+cd semestral-work-ite
 ```
 
 Or download the zip (from the latest release or **Code → Download ZIP**), unzip it and
